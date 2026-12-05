@@ -30,30 +30,59 @@ Elevator* Controller::getElevator(int elevatorId) {
 
     return nullptr;
 }
+// Afficher l'état de tous les ascenseurs
+void Controller::displayElevators() const {
+
+    std::cout << "\n========== ETAT DES ASCENSEURS =========="
+              << std::endl;
+
+    for (const Elevator& elevator : elevators) {
+
+        std::cout << "Ascenseur : " << elevator.getId()
+                  << " | Position : " << elevator.getCurrentFloor()
+                  << " | Phase : ";
+
+        switch (elevator.getPhase()) {
+
+            case ElevatorPhase::IDLE:
+                std::cout << "IDLE";
+                break;
+
+            case ElevatorPhase::PICKUP:
+                std::cout << "PICKUP";
+                break;
+
+            case ElevatorPhase::DROPOFF:
+                std::cout << "DROPOFF";
+                break;
+        }
+
+        std::cout << std::endl;
+    }
+}
 
 // Recevoir et traiter une demande d'ascenseur
-// Recevoir et traiter une demande d'ascenseur
-void Controller::requestElevator(const Request& request) {
+bool Controller::requestElevator(const Request& request) {
 
     int departure = request.getDepartureFloor();
     int destination = request.getDestinationFloor();
 
     if(!building.levelExists(departure)) {
-        std::cout << "Erreur : le niveau de depart n'existe pas."
-                  << std::endl;
-        return;
+        // std::cout << "Erreur : le niveau de depart n'existe pas."
+                //   << std::endl;
+        return false;
     }
 
     if(!building.levelExists(destination)) {
-        std::cout <<  "Erreur : le niveau de destination n'existe pas."
-                  << std::endl;
-        return;
+        // std::cout <<  "Erreur : le niveau de destination n'existe pas."
+                //   << std::endl;
+        return false;
     }
 
     if(departure == destination) {
-        std::cout << "Erreur : le depart et la destion sont identiques."
-                  << std::endl;
-        return;
+        // std::cout << "Erreur : le depart et la destion sont identiques."
+                //   << std::endl;
+        return false;
     }
 
     std::cout << "\n--- NOUVELLE DEMANDE ---" << std::endl;
@@ -68,8 +97,8 @@ void Controller::requestElevator(const Request& request) {
     Elevator* elevator = findBestElevator(departure);
 
     if (elevator == nullptr) {
-        std::cout << "Aucun ascenseur disponible." << std::endl;
-        return;
+        // std::cout << "Aucun ascenseur disponible." << std::endl;
+        return false;
     }
 
     std::cout << "\nAscenseur selectionne : "
@@ -109,6 +138,9 @@ void Controller::requestElevator(const Request& request) {
               << elevator->getCurrentFloor() << std::endl;
 
     std::cout << "Phase : IDLE" << std::endl;
+    displayElevators();
+
+    return true;
 }
 
 Elevator* Controller::findBestElevator(int departureFloor) {

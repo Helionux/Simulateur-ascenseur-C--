@@ -7,7 +7,8 @@ Elevator::Elevator(int elevatorId, int initialFloor)
     :id(elevatorId), 
     currentFloor(initialFloor), 
     targetFloor(initialFloor),
-    phase(ElevatorPhase::IDLE)
+    phase(ElevatorPhase::IDLE),
+    direction(ElevatorDirection::STOPPED)
 {}
 
 // Récupérer l'identifiant

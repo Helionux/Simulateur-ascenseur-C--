@@ -7,14 +7,19 @@ enum class ElevatorPhase {
     PICKUP,
     DROPOFF
 };
+enum class ElevatorDirection {
+    UP,
+    DOWN,
+    STOPPED
+};
 
 class Elevator {
 private:
     int id;
     int currentFloor;
     int targetFloor;
-
     ElevatorPhase phase;
+    ElevatorDirection direction;
 
 public:
     // Constructeur
@@ -29,6 +34,9 @@ public:
     ElevatorPhase getPhase() const;
     void setPhase(ElevatorPhase newPhase);
     bool isIdle() const;
+
+    ElevatorDirection getDirection() const;
+    void setDirection(ElevatorDirection newDirection);
 
     // Modifier la destination
     void setTargetFloor(int floor);

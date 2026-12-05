@@ -23,9 +23,11 @@ public:
 
     Elevator* getElevator(int elevatorId);
 
-    void requestElevator(const Request& request);
+    bool requestElevator(const Request& request);
 
     Elevator* findBestElevator(int departureFloor);
+
+    void displayElevators() const;
 };
 
 #endif
