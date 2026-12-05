@@ -1,0 +1,17 @@
+# Fichiers de compilation
+/build/
+/cmake-build-*/
+/.vscode/
+/# Fichiers générés
+*.o
+*.a
+*.so
+*.out
+
+# Configuration IDE
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
