@@ -3,9 +3,10 @@
 #include <cmath>
 #include <limits>
 
-// Constructeur
-Controller::Controller(const SimulationConfig& config) {
 
+// Constructeur
+Controller::Controller(const SimulationConfig& config) : building(config) 
+{
     // Créer les ascenseurs selon la configuration
     for (int i = 1; i <= config.getNumberOfElevators(); i++) {
         elevators.emplace_back(i, 0);
@@ -36,6 +37,24 @@ void Controller::requestElevator(const Request& request) {
 
     int departure = request.getDepartureFloor();
     int destination = request.getDestinationFloor();
+
+    if(!building.levelExists(departure)) {
+        std::cout << "Erreur : le niveau de depart n'existe pas."
+                  << std::endl;
+        return;
+    }
+
+    if(!building.levelExists(destination)) {
+        std::cout <<  "Erreur : le niveau de destination n'existe pas."
+                  << std::endl;
+        return;
+    }
+
+    if(departure == destination) {
+        std::cout << "Erreur : le depart et la destion sont identiques."
+                  << std::endl;
+        return;
+    }
 
     std::cout << "\n--- NOUVELLE DEMANDE ---" << std::endl;
 
@@ -98,6 +117,9 @@ Elevator* Controller::findBestElevator(int departureFloor) {
     int minDistance = std::numeric_limits<int>::max();
 
     for(Elevator& elevator : elevators) {
+        if(!elevator.isIdle()){
+            continue;
+        }
         int distance = std::abs(
             elevator.getCurrentFloor() - departureFloor
         );

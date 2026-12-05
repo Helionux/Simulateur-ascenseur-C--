@@ -3,6 +3,7 @@
 
 #include "core/Elevator.hpp"
 #include "core/Request.hpp"
+#include "core/Building.hpp"
 #include "config/SimulationConfig.hpp"
 #include <vector>
 
@@ -12,6 +13,8 @@ private:
     std::vector<Elevator> elevators;
 
     void moveElevatorToTarget(Elevator& elevator);
+
+    Building building;
 
 public:
     Controller(const SimulationConfig& config);
