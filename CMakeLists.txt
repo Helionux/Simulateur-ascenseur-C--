@@ -23,6 +23,7 @@ add_executable(asc_simu
 
     src/ui/ConsoleUI.cpp
     src/ui/GraphicUI.cpp
+    src/core/Request.cpp
 )
 
 # Répertoire des fichiers headers

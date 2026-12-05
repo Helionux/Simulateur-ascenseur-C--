@@ -2,11 +2,19 @@
 #ifndef ELEVATOR_HPP
 #define ELEVATOR_HPP
 
+enum class ElevatorPhase {
+    IDLE,
+    PICKUP,
+    DROPOFF
+};
+
 class Elevator {
 private:
     int id;
     int currentFloor;
     int targetFloor;
+
+    ElevatorPhase phase;
 
 public:
     // Constructeur
@@ -17,9 +25,15 @@ public:
     int getCurrentFloor() const;
     int getTargetFloor() const;
 
+    // Gestion de la phase
+    ElevatorPhase getPhase() const;
+    void setPhase(ElevatorPhase newPhase);
+    bool isIdle() const;
+
     // Modifier la destination
     void setTargetFloor(int floor);
 
+    // Déplacement
     void move();
 
     // Vérifier la position

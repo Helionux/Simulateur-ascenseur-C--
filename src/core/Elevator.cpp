@@ -4,7 +4,10 @@
 // Constructeur
 
 Elevator::Elevator(int elevatorId, int initialFloor)
-    :id(elevatorId), currentFloor(initialFloor), targetFloor(initialFloor)
+    :id(elevatorId), 
+    currentFloor(initialFloor), 
+    targetFloor(initialFloor),
+    phase(ElevatorPhase::IDLE)
 {}
 
 // Récupérer l'identifiant
@@ -23,6 +26,20 @@ int Elevator::getTargetFloor() const {
 // Définir la destination
 void Elevator::setTargetFloor(int floor) {
     targetFloor = floor;
+}
+// Récupérer la phase actuelle
+ElevatorPhase Elevator::getPhase() const {
+    return phase;
+}
+
+// Modifier la phase
+void Elevator::setPhase(ElevatorPhase newPhase) {
+    phase = newPhase;
+}
+
+// Vérifier si l'ascenseur est libre
+bool Elevator::isIdle() const {
+    return phase == ElevatorPhase::IDLE;
 }
 // Deplacer l'ascenseur d'un etage
 void Elevator::move() {
