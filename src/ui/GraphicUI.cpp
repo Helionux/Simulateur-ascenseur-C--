@@ -7,9 +7,107 @@ GraphicUI::GraphicUI(Controller& controller)
       renderer(nullptr),
       font(nullptr),
       controller(controller),
-      running(false)
+      running(false),
+      departureInput(""),
+      destinationInput(""),
+      passengerInput(""),
+      activeField(ActiveField::NONE),
+      statusMessage("Entrez les informations de votre demande.")
 {
 }
+
+void GraphicUI::handleTextInput(const char* text)
+{
+    switch (activeField)
+    {
+        case ActiveField::DEPARTURE:
+            departureInput += text;
+            break;
+
+        case ActiveField::DESTINATION:
+            destinationInput += text;
+            break;
+
+        case ActiveField::PASSENGERS:
+            passengerInput += text;
+            break;
+
+        case ActiveField::NONE:
+            break;
+    }
+}
+
+void GraphicUI::renderControlPanel()
+{
+    // Fond du panneau
+    SDL_FRect panel = {
+        static_cast<float>(PANEL_X),
+        static_cast<float>(PANEL_Y),
+        static_cast<float>(PANEL_WIDTH),
+        static_cast<float>(PANEL_HEIGHT)
+    };
+
+    SDL_SetRenderDrawColor(renderer, 35, 35, 35, 255);
+    SDL_RenderFillRect(renderer, &panel);
+
+    // Titre
+    renderText("CONTROLE ASCENSEUR", PANEL_X + 20, PANEL_Y + 20);
+
+    // Labels
+    renderText("Depart :", INPUT_X, DEPARTURE_Y - 25);
+    renderText("Destination :", INPUT_X, DESTINATION_Y - 25);
+    renderText("Passagers :", INPUT_X, PASSENGERS_Y - 25);
+
+    // Champs de saisie
+    SDL_FRect departure = {
+        static_cast<float>(INPUT_X),
+        static_cast<float>(DEPARTURE_Y),
+        static_cast<float>(INPUT_WIDTH),
+        static_cast<float>(INPUT_HEIGHT)
+    };
+
+    SDL_FRect destination = {
+        static_cast<float>(INPUT_X),
+        static_cast<float>(DESTINATION_Y),
+        static_cast<float>(INPUT_WIDTH),
+        static_cast<float>(INPUT_HEIGHT)
+    };
+
+    SDL_FRect passengers = {
+        static_cast<float>(INPUT_X),
+        static_cast<float>(PASSENGERS_Y),
+        static_cast<float>(INPUT_WIDTH),
+        static_cast<float>(INPUT_HEIGHT)
+    };
+
+    // Couleurs des champs
+    SDL_SetRenderDrawColor(renderer, 220, 220, 220, 255);
+    SDL_RenderFillRect(renderer, &departure);
+    SDL_RenderFillRect(renderer, &destination);
+    SDL_RenderFillRect(renderer, &passengers);
+
+    // Valeurs saisies
+    renderText(departureInput.c_str(), INPUT_X + 10, DEPARTURE_Y + 12);
+    renderText(destinationInput.c_str(), INPUT_X + 10, DESTINATION_Y + 12);
+    renderText(passengerInput.c_str(), INPUT_X + 10, PASSENGERS_Y + 12);
+
+    // Bouton
+    SDL_FRect button = {
+        static_cast<float>(INPUT_X),
+        static_cast<float>(BUTTON_Y),
+        static_cast<float>(INPUT_WIDTH),
+        static_cast<float>(BUTTON_HEIGHT)
+    };
+
+    SDL_SetRenderDrawColor(renderer, 40, 120, 220, 255);
+    SDL_RenderFillRect(renderer, &button);
+
+    renderText("Appeler l'ascenseur", INPUT_X + 20, BUTTON_Y + 15);
+
+    // Message de statut
+    renderText(statusMessage.c_str(), PANEL_X + 10, PANEL_Y + PANEL_HEIGHT + 20);
+}
+
 
 GraphicUI::~GraphicUI()
 {
@@ -76,14 +174,46 @@ void GraphicUI::handleEvents()
 {
     SDL_Event event;
 
-    while (SDL_PollEvent(&event)) {
-
-        if (event.type == SDL_EVENT_QUIT) {
+    while (SDL_PollEvent(&event))
+    {
+        if (event.type == SDL_EVENT_QUIT)
+        {
             running = false;
+        }
+
+        else if (event.type == SDL_EVENT_TEXT_INPUT)
+        {
+            handleTextInput(event.text.text);
+        }
+
+        else if (event.type == SDL_EVENT_KEY_DOWN)
+        {
+            if (event.key.key == SDLK_BACKSPACE)
+            {
+                switch (activeField)
+                {
+                    case ActiveField::DEPARTURE:
+                        if (!departureInput.empty())
+                            departureInput.pop_back();
+                        break;
+
+                    case ActiveField::DESTINATION:
+                        if (!destinationInput.empty())
+                            destinationInput.pop_back();
+                        break;
+
+                    case ActiveField::PASSENGERS:
+                        if (!passengerInput.empty())
+                            passengerInput.pop_back();
+                        break;
+
+                    case ActiveField::NONE:
+                        break;
+                }
+            }
         }
     }
 }
-
 void GraphicUI::update()
 {
     if (controller.isSimulationRunning()) {
@@ -106,7 +236,7 @@ void GraphicUI::render()
     renderFloorLabels();
     renderElevatorShafts();
     renderElevators();
-
+    renderControlPanel();
 
     SDL_RenderPresent(renderer);
 

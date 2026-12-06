@@ -6,7 +6,7 @@
 
 int main()
 {
-    SimulationConfig config(12, 2, 7);
+    SimulationConfig config(12, 2, 3    );
 
     Controller controller(config);
 
@@ -22,3 +22,7 @@ int main()
 
     return 0;
 }
+
+
+
+
