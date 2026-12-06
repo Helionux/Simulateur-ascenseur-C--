@@ -8,6 +8,7 @@ GraphicUI::GraphicUI(Controller& controller)
       font(nullptr),
       controller(controller),
       running(false),
+      lastSimulationUpdate(0),
       departureInput(""),
       destinationInput(""),
       passengerInput(""),
@@ -167,6 +168,7 @@ bool GraphicUI::initialize()
 
     running = true;
 
+    SDL_StartTextInput(window);
     return true;
 }
 
@@ -212,12 +214,139 @@ void GraphicUI::handleEvents()
                 }
             }
         }
+
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+        {
+            float mouseX = static_cast<float>(event.button.x);
+            float mouseY = static_cast<float>(event.button.y);
+
+            if (mouseX >= INPUT_X &&
+                mouseX <= INPUT_X + INPUT_WIDTH &&
+                mouseY >= DEPARTURE_Y &&
+                mouseY <= DEPARTURE_Y + INPUT_HEIGHT)
+            {
+                activeField = ActiveField::DEPARTURE;
+            }
+            else if (mouseX >= INPUT_X &&
+                     mouseX <= INPUT_X + INPUT_WIDTH &&
+                     mouseY >= DESTINATION_Y &&
+                     mouseY <= DESTINATION_Y + INPUT_HEIGHT)
+            {
+                activeField = ActiveField::DESTINATION;
+            }
+            else if (mouseX >= INPUT_X &&
+                     mouseX <= INPUT_X + INPUT_WIDTH &&
+                     mouseY >= PASSENGERS_Y &&
+                     mouseY <= PASSENGERS_Y + INPUT_HEIGHT)
+            {
+                activeField = ActiveField::PASSENGERS;
+            }
+            else if (mouseX >= INPUT_X &&
+                mouseX <= INPUT_X + INPUT_WIDTH &&
+                mouseY >= BUTTON_Y &&
+                mouseY <= BUTTON_Y + BUTTON_HEIGHT)
+            {
+                activeField = ActiveField::NONE;
+                submitRequest();
+            }
+            else
+            {
+                activeField = ActiveField::NONE;
+            }
+        }
     }
 }
+
+void GraphicUI::submitRequest()
+{
+    // Vérifier que tous les champs sont remplis
+    if (departureInput.empty() ||
+        destinationInput.empty() ||
+        passengerInput.empty())
+    {
+        statusMessage = "Veuillez remplir tous les champs.";
+        return;
+    }
+
+    // Empêcher une nouvelle demande pendant une simulation
+    if (controller.isSimulationRunning())
+    {
+        lastSimulationUpdate = SDL_GetTicks();
+        statusMessage = "Une simulation est deja en cours.";
+        return;
+    }
+
+    try
+    {
+        std::size_t posDeparture;
+        std::size_t posDestination;
+        std::size_t posPassengers;
+
+        int departure = std::stoi(departureInput, &posDeparture);
+        int destination = std::stoi(destinationInput, &posDestination);
+        int passengers = std::stoi(passengerInput, &posPassengers);
+
+        // Vérifier que les champs contiennent uniquement des entiers
+        if (posDeparture != departureInput.size() ||
+            posDestination != destinationInput.size() ||
+            posPassengers != passengerInput.size())
+        {
+            statusMessage = "Veuillez saisir uniquement des nombres.";
+            return;
+        }
+
+        // Vérifier les niveaux
+      
+
+        if (departure < controller.getLowestLevel() ||
+            departure > controller.getHighestLevel() ||
+            destination < controller.getLowestLevel() ||
+            destination > controller.getHighestLevel())
+        {
+            statusMessage = "Niveau invalide.";
+            return;
+        }
+
+        if (departure == destination)
+        {
+            statusMessage = "Depart et destination identiques.";
+            return;
+        }
+
+        if (passengers <= 0)
+        {
+            statusMessage = "Nombre de passagers invalide.";
+            return;
+        }
+
+        Request request(departure, destination, passengers);
+
+        if (controller.startRequest(request))
+        {
+            statusMessage = "Demande envoyee avec succes.";
+        }
+        else
+        {
+            statusMessage = "Aucun ascenseur disponible.";
+        }
+    }
+    catch (const std::exception&)
+    {
+        statusMessage = "Valeurs numeriques invalides.";
+    }
+}
+
 void GraphicUI::update()
 {
-    if (controller.isSimulationRunning()) {
+    if (!controller.isSimulationRunning()) {
+        return;
+    }
+
+    Uint64 currentTime = SDL_GetTicks();
+
+    if (currentTime - lastSimulationUpdate >= 700) {
         controller.updateSimulation();
+        lastSimulationUpdate = currentTime;
     }
 }
 

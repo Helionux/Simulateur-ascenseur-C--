@@ -15,6 +15,7 @@ private:
     Controller& controller;
 
     bool running;
+    Uint64 lastSimulationUpdate;
     // Champs de saisie
     std::string departureInput;
     std::string destinationInput;

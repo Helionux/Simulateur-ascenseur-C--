@@ -5,6 +5,7 @@
     Elevator::Elevator(int elevatorId, int initialFloor, int maxCapacity)
         : id(elevatorId),
         currentFloor(initialFloor),
+        currentPosition(initialFloor),
         targetFloor(initialFloor),
         phase(ElevatorPhase::IDLE),
         direction(ElevatorDirection::STOPPED),
@@ -27,6 +28,9 @@
     int Elevator::getCurrentFloor() const {
         return currentFloor;
     }
+    float Elevator::getCurrentPosition() const {
+    return currentPosition;
+}
     // Récupérer la destination
     int Elevator::getTargetFloor() const {
         return targetFloor;
@@ -60,22 +64,44 @@
         return phase == ElevatorPhase::IDLE;
     }
     // Deplacer l'ascenseur d'un etage
-    void Elevator::move() {
-        if (currentFloor < targetFloor) {
+    void Elevator::move(float deltaTime)
+    {
+        constexpr float SPEED = 1.5f; // Etages par seconde
+
+        if (currentPosition < targetFloor)
+        {
             direction = ElevatorDirection::UP;
-            currentFloor++;
-        } else if (currentFloor > targetFloor) {
+            currentPosition += SPEED * deltaTime;
+
+            if (currentPosition >= targetFloor)
+            {
+                currentPosition = static_cast<float>(targetFloor);
+            }
+        }
+        else if (currentPosition > targetFloor)
+        {
             direction = ElevatorDirection::DOWN;
-            currentFloor--;
-        } 
-        if(currentFloor == targetFloor) {
-            direction = ElevatorDirection::STOPPED;
+            currentPosition -= SPEED * deltaTime;
+
+            if (currentPosition <= targetFloor)
+            {
+                currentPosition = static_cast<float>(targetFloor);
+            }
         }
     }
+
+    // Synchroniser le niveau logique
+    currentFloor = static_cast<int>(currentPosition);
+
+    if (currentPosition == targetFloor)
+    {
+        direction = ElevatorDirection::STOPPED;
+    }
+}
     // Vérifier si l'ascenseur est arrivé
 
     bool Elevator::isAtTarget() const {
-        return currentFloor == targetFloor;
+        return currentPosition == static_cast<float>(targetFloor);
     }
 
     // Recuperer la capacite maximale

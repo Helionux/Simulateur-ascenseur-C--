@@ -17,6 +17,8 @@ class Elevator {
 private:
     int id;
     int currentFloor;
+    float currentPosition;
+    int targetFloor;
     int targetFloor;
     ElevatorPhase phase;
     ElevatorDirection direction;
@@ -29,6 +31,7 @@ public:
 
     int getId() const;
     int getCurrentFloor() const;
+    float getCurrentPosition() const;
     int getTargetFloor() const;
 
     ElevatorPhase getPhase() const;
@@ -39,7 +42,7 @@ public:
     void setDirection(ElevatorDirection newDirection);
 
     void setTargetFloor(int floor);
-    void move();
+    void move(float deltaTime);
     bool isAtTarget() const;
 
     int getCapacity() const;
