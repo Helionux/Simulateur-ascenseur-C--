@@ -1,10 +1,11 @@
 #include "ui/GraphicUI.hpp"
-
+#include <cstdio>
 #include <iostream>
 
 GraphicUI::GraphicUI(Controller& controller)
     : window(nullptr),
       renderer(nullptr),
+      font(nullptr),
       controller(controller),
       running(false)
 {
@@ -26,6 +27,21 @@ bool GraphicUI::initialize()
 {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::cerr << "Erreur SDL_Init : "
+                  << SDL_GetError() << std::endl;
+        return false;
+    }
+    if (!TTF_Init()) {
+        std::cerr << "Erreur TTF_Init : "
+                  << SDL_GetError() << std::endl;
+        return false;
+    }
+    font = TTF_OpenFont(
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        18
+    );
+
+    if (font == nullptr) {
+        std::cerr << "Erreur chargement police : "
                   << SDL_GetError() << std::endl;
         return false;
     }
@@ -86,8 +102,13 @@ void GraphicUI::render()
     // Effacer l'écran
     SDL_RenderClear(renderer);
 
-    // Afficher le rendu
+    renderBuilding();
+    renderElevatorShafts();
+    renderElevators();
+
+
     SDL_RenderPresent(renderer);
+
 }
 
 void GraphicUI::renderBuilding()
@@ -137,5 +158,70 @@ void GraphicUI::run()
         render();
 
         SDL_Delay(16);
+    }
+}
+
+void GraphicUI::renderElevatorShafts()
+{
+    for (int i = 0; i < 3; i++) {
+
+        int x = BUILDING_X + 40 + i * (ELEVATOR_WIDTH + ELEVATOR_GAP);
+
+        SDL_FRect shaft = {
+            static_cast<float>(x),
+            static_cast<float>(BUILDING_Y),
+            static_cast<float>(ELEVATOR_WIDTH),
+            static_cast<float>(15 * FLOOR_HEIGHT)
+        };
+
+        // Fond de la cage
+        SDL_SetRenderDrawColor(renderer, 12, 12, 18, 255);
+        SDL_RenderFillRect(renderer, &shaft);
+
+        // Contour de la cage
+        SDL_SetRenderDrawColor(renderer, 110, 110, 125, 255);
+        SDL_RenderRect(renderer, &shaft);
+    }
+}
+void GraphicUI::renderElevators()
+{
+    for (int i = 1; i <= controller.getNumberOfElevators(); i++) {
+
+        Elevator* elevator = controller.getElevator(i);
+
+        if (elevator == nullptr) {
+            continue;
+        }
+
+        int x = BUILDING_X + 40 + (i - 1) * (ELEVATOR_WIDTH + ELEVATOR_GAP);
+
+        int level = elevator->getCurrentFloor();
+
+        // Conversion du niveau réel en position graphique
+
+        int y = BUILDING_Y + (12 - level) * FLOOR_HEIGHT;
+        SDL_FRect cabin = {
+            static_cast<float>(x + 5),
+            static_cast<float>(y + 5),
+            static_cast<float>(ELEVATOR_WIDTH - 10),
+            static_cast<float>(FLOOR_HEIGHT - 10)
+        };
+
+        // Couleur de la cabine
+        SDL_SetRenderDrawColor(renderer, 255, 77, 77, 255);
+
+        SDL_RenderFillRect(renderer, &cabin);
+    }
+}
+
+void GraphicUI::renderFloorLabels()
+{
+    for (int level = -2; level <= 12; level++) {
+        int y = BUILDING_Y + (12 - level) * FLOOR_HEIGHT + 12;
+
+        char label[8];
+        std::snprintf(label, sizeof(label), "%d", level);
+
+        renderText(label, BUILDING_X - 45, y);
     }
 }

@@ -2,13 +2,15 @@
 #define GRAPHIC_UI_HPP
 
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "core/Controller.hpp"
 
 class GraphicUI {
 private:
     SDL_Window* window;
     SDL_Renderer* renderer;
-
+    TTF_Font* font;
+    void renderText(const char* text, int x, int y);
     Controller& controller;
 
     bool running;
@@ -22,6 +24,9 @@ private:
     static constexpr int ELEVATOR_WIDTH = 90;
     static constexpr int ELEVATOR_GAP = 20;
     void renderBuilding();
+    void renderElevatorShafts();
+    void renderElevators();
+    void renderFloorLabels();
 
 public:
     explicit GraphicUI(Controller& controller);
