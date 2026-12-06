@@ -16,6 +16,7 @@ private:
 
     bool running;
     Uint64 lastSimulationUpdate;
+    Uint64 previousFrameTime;
     // Champs de saisie
     std::string departureInput;
     std::string destinationInput;

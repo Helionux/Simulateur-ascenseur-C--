@@ -30,7 +30,7 @@
     }
     float Elevator::getCurrentPosition() const {
     return currentPosition;
-}
+    }
     // Récupérer la destination
     int Elevator::getTargetFloor() const {
         return targetFloor;
@@ -88,16 +88,50 @@
                 currentPosition = static_cast<float>(targetFloor);
             }
         }
+
+        // Synchroniser le niveau logique
+        currentFloor = static_cast<int>(currentPosition);
+
+        // Arrêter l'ascenseur à destination
+        if (currentPosition == static_cast<float>(targetFloor))
+        {
+            direction = ElevatorDirection::STOPPED;
+        }
+    }
+    void Elevator::move()
+{
+    if (currentPosition < targetFloor)
+    {
+        direction = ElevatorDirection::UP;
+        currentPosition += 1.0f;
+
+        if (currentPosition > targetFloor)
+        {
+            currentPosition = static_cast<float>(targetFloor);
+        }
+    }
+    else if (currentPosition > targetFloor)
+    {
+        direction = ElevatorDirection::DOWN;
+        currentPosition -= 1.0f;
+
+        if (currentPosition < targetFloor)
+        {
+            currentPosition = static_cast<float>(targetFloor);
+        }
     }
 
-    // Synchroniser le niveau logique
     currentFloor = static_cast<int>(currentPosition);
 
-    if (currentPosition == targetFloor)
+    if (isAtTarget())
     {
         direction = ElevatorDirection::STOPPED;
     }
 }
+
+    // Synchroniser le niveau logique
+    
+
     // Vérifier si l'ascenseur est arrivé
 
     bool Elevator::isAtTarget() const {

@@ -322,7 +322,7 @@ void Controller::moveElevatorToTarget(Elevator& elevator) {
 }
 
 
-void Controller::updateSimulation() {
+void Controller::updateSimulation(float deltaTime) {
 
     // Vérifier qu'une mission est en cours
     if (!simulationRunning || activeElevator == nullptr) {
@@ -331,7 +331,7 @@ void Controller::updateSimulation() {
 
     // Déplacer l'ascenseur d'un seul niveau
     if (!activeElevator->isAtTarget()) {
-        activeElevator->move();
+        activeElevator->move(deltaTime);
         return;
     }
 

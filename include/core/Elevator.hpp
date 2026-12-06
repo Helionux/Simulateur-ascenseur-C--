@@ -19,7 +19,6 @@ private:
     int currentFloor;
     float currentPosition;
     int targetFloor;
-    int targetFloor;
     ElevatorPhase phase;
     ElevatorDirection direction;
 
@@ -43,6 +42,7 @@ public:
 
     void setTargetFloor(int floor);
     void move(float deltaTime);
+    void move();
     bool isAtTarget() const;
 
     int getCapacity() const;

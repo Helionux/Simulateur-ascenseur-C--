@@ -9,6 +9,7 @@ GraphicUI::GraphicUI(Controller& controller)
       controller(controller),
       running(false),
       lastSimulationUpdate(0),
+      previousFrameTime(0),
       departureInput(""),
       destinationInput(""),
       passengerInput(""),
@@ -338,18 +339,21 @@ void GraphicUI::submitRequest()
 
 void GraphicUI::update()
 {
-    if (!controller.isSimulationRunning()) {
-        return;
-    }
-
     Uint64 currentTime = SDL_GetTicks();
 
-    if (currentTime - lastSimulationUpdate >= 700) {
-        controller.updateSimulation();
-        lastSimulationUpdate = currentTime;
+    if (previousFrameTime == 0) {
+        previousFrameTime = currentTime;
+    }
+
+    float deltaTime =
+        static_cast<float>(currentTime - previousFrameTime) / 1000.0f;
+
+    previousFrameTime = currentTime;
+
+    if (controller.isSimulationRunning()) {
+        controller.updateSimulation(deltaTime);
     }
 }
-
 void GraphicUI::render()
 {
     // Couleur de fond : gris très sombre

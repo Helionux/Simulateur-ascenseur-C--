@@ -40,7 +40,7 @@ public:
 
     // Nouvelles méthodes pour la simulation progressive
     bool startRequest(const Request& request);
-    void updateSimulation();
+    void updateSimulation(float deltaTime);
     bool isSimulationRunning() const;
 
     int getTotalLevels() const;
