@@ -19,12 +19,11 @@ private:
 
     static constexpr int FLOOR_HEIGHT = 58;
 
-    static constexpr int BUILDING_X = 650;
+    int getBuildingX() const;
     static constexpr int BUILDING_Y = 50;
-    static constexpr int BUILDING_WIDTH = 700;
-
     static constexpr int ELEVATOR_WIDTH = 160;
     static constexpr int ELEVATOR_GAP = 35;
+    int getBuildingWidth() const;
 
     void renderBuilding();
     void renderElevatorShafts();

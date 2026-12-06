@@ -14,9 +14,15 @@ Controller::Controller(const SimulationConfig& config)
       simulationRunning(false)
 {
     const int capacities[] = {11, 9, 13};
+    const int defaultCapacity = 11;
 
     for (int i = 1; i <= config.getNumberOfElevators(); i++) {
-        elevators.emplace_back(i, 0, capacities[i - 1]);
+
+        int capacity = (i <= 3)
+            ? capacities[i - 1]
+            : defaultCapacity;
+
+        elevators.emplace_back(i, 0, capacity);
     }
 }
 // Récupérer le nombre d'ascenseurs

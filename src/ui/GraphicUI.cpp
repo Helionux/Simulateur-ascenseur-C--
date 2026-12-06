@@ -118,9 +118,9 @@ void GraphicUI::renderBuilding()
     int buildingHeight = totalLevels * FLOOR_HEIGHT;
 
     SDL_FRect building = {
-        static_cast<float>(BUILDING_X),
+        static_cast<float>(getBuildingX()),
         static_cast<float>(BUILDING_Y),
-        static_cast<float>(BUILDING_WIDTH),
+        static_cast<float>(getBuildingWidth() + 40),
         static_cast<float>(buildingHeight)
     };
 
@@ -135,9 +135,9 @@ void GraphicUI::renderBuilding()
 
         SDL_RenderLine(
             renderer,
-            BUILDING_X,
+            getBuildingX(),
             y,
-            BUILDING_X + BUILDING_WIDTH,
+            getBuildingX() + getBuildingWidth() + 40,
             y
         );
     }
@@ -163,12 +163,9 @@ void GraphicUI::renderElevatorShafts()
     int totalLevels = controller.getTotalLevels();
 
     // Calculer la largeur totale des cages
-    int totalShaftsWidth =
-        numberOfElevators * ELEVATOR_WIDTH +
-        (numberOfElevators - 1) * ELEVATOR_GAP;
+    int totalShaftsWidth = getBuildingWidth();
 
-    // Centrer les cages dans le bâtiment
-    int startX = BUILDING_X + (BUILDING_WIDTH - totalShaftsWidth) / 2;
+    int startX = getBuildingX() + 20;
 
     for (int i = 0; i < numberOfElevators; i++) {
 
@@ -192,11 +189,7 @@ void GraphicUI::renderElevators()
 {
     int numberOfElevators = controller.getNumberOfElevators();
 
-    int totalShaftsWidth =
-        numberOfElevators * ELEVATOR_WIDTH +
-        (numberOfElevators - 1) * ELEVATOR_GAP;
-
-    int startX = BUILDING_X + (BUILDING_WIDTH - totalShaftsWidth) / 2;
+    int startX = getBuildingX() + 20;
 
     for (int i = 1; i <= numberOfElevators; i++) {
 
@@ -241,7 +234,7 @@ void GraphicUI::renderFloorLabels()
         char label[8];
         std::snprintf(label, sizeof(label), "%d", level);
 
-        renderText(label, BUILDING_X - 45, y);
+        renderText(label, getBuildingX() - 45, y);
     }
 }
 
@@ -282,4 +275,23 @@ void GraphicUI::renderText(const char* text, int x, int y)
     SDL_RenderTexture(renderer, texture, nullptr, &destination);
 
     SDL_DestroyTexture(texture);
+}
+
+int GraphicUI::getBuildingWidth() const
+{
+    int numberOfElevators = controller.getNumberOfElevators();
+
+    if (numberOfElevators <= 0) {
+        return 0;
+    }
+
+    return numberOfElevators * ELEVATOR_WIDTH
+           + (numberOfElevators - 1) * ELEVATOR_GAP;
+}
+
+int GraphicUI::getBuildingX() const
+{
+    int buildingWidth = getBuildingWidth() + 40;
+
+    return (WINDOW_WIDTH - buildingWidth) / 2;
 }
