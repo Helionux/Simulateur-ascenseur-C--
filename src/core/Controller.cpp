@@ -5,14 +5,20 @@
 
 
 // Constructeur
-Controller::Controller(const SimulationConfig& config) : building(config) 
+Controller::Controller(const SimulationConfig& config)
+    : building(config),
+      activeElevator(nullptr),
+      activeDeparture(0),
+      activeDestination(0),
+      activePassengerCount(0),
+      simulationRunning(false)
 {
-    // Créer les ascenseurs selon la configuration
+    const int capacities[] = {11, 9, 13};
+
     for (int i = 1; i <= config.getNumberOfElevators(); i++) {
-        elevators.emplace_back(i, 0);
+        elevators.emplace_back(i, 0, capacities[i - 1]);
     }
 }
-
 // Récupérer le nombre d'ascenseurs
 int Controller::getNumberOfElevators() const {
     return elevators.size();
@@ -38,12 +44,38 @@ void Controller::displayElevators() const {
 
     for (const Elevator& elevator : elevators) {
 
-        std::cout << "Ascenseur : " << elevator.getId()
-                  << " | Position : " << elevator.getCurrentFloor()
-                  << " | Phase : ";
+        std::cout << "\nAscenseur : " << elevator.getId() << std::endl;
+        std::cout << "Capacite maximale : "
+                  << elevator.getCapacity() << std::endl;
+        std::cout <<"Passagers : "
+                  << elevator.getPassengerCount() << std::endl;
+        std::cout <<"Places disponibles : "
+                  << elevator.getAvailableCapacity() << std::endl;
+
+        std::cout << "Position : "
+                  << elevator.getCurrentFloor() << std::endl;
+
+        std::cout << "Direction : ";
+
+        switch (elevator.getDirection()) {
+            case ElevatorDirection::UP:
+                std::cout << "UP";
+                break;
+
+            case ElevatorDirection::DOWN:
+                std::cout << "DOWN";
+                break;
+
+            case ElevatorDirection::STOPPED:
+                std::cout << "STOPPED";
+                break;
+        }
+
+        std::cout << std::endl;
+
+        std::cout << "Phase : ";
 
         switch (elevator.getPhase()) {
-
             case ElevatorPhase::IDLE:
                 std::cout << "IDLE";
                 break;
@@ -94,12 +126,21 @@ bool Controller::requestElevator(const Request& request) {
               << destination << std::endl;
 
     // Rechercher le meilleur ascenseur
-    Elevator* elevator = findBestElevator(departure);
+    int passengerCount = request.getPassengerCount();
+
+    Elevator* elevator = findBestElevator(
+        departure,
+        passengerCount
+    );
 
     if (elevator == nullptr) {
-        // std::cout << "Aucun ascenseur disponible." << std::endl;
+        std::cout << "Aucun ascenseur ne possede une capacite suffisante "
+                  << "pour accueillir "
+                  << passengerCount << " passager(s)."
+                  << std::endl;
+
         return false;
-    }
+    } 
 
     std::cout << "\nAscenseur selectionne : "
               << elevator->getId() << std::endl;
@@ -111,6 +152,18 @@ bool Controller::requestElevator(const Request& request) {
     std::cout << "\n--- PHASE PICKUP ---" << std::endl;
 
     moveElevatorToTarget(*elevator);
+    if(!elevator->boardPassengers(passengerCount)) {
+        std::cout << "Erreur : impossible d'embarquer les passagers."
+                  << std::endl;
+
+        elevator->setPhase(ElevatorPhase::IDLE);
+        return false;
+    }
+
+    std::cout << passengerCount
+              << " passager(s) embarque(s) dans l'ascenseur "
+              << elevator->getId() << "."
+              << std::endl;
 
     std::cout << "Passager recupere au niveau "
               << departure << std::endl;
@@ -122,6 +175,18 @@ bool Controller::requestElevator(const Request& request) {
     std::cout << "\n--- PHASE DROPOFF ---" << std::endl;
 
     moveElevatorToTarget(*elevator);
+    if (!elevator->dropOffPassengers(passengerCount)) {
+        std::cout << "Erreur : impossible de faire descendre les passagers."
+                  << std::endl;
+
+        elevator->setPhase(ElevatorPhase::IDLE);
+        return false;
+    }
+
+    std::cout << passengerCount
+              << " passager(s) descendu(s) de l'ascenseur "
+              << elevator->getId() << "."
+              << std::endl;
 
     std::cout << "Passager depose au niveau "
               << destination << std::endl;
@@ -143,25 +208,83 @@ bool Controller::requestElevator(const Request& request) {
     return true;
 }
 
-Elevator* Controller::findBestElevator(int departureFloor) {
+Elevator* Controller::findBestElevator(
+    int departureFloor,
+    int passengerCount
+) {
     Elevator* bestElevator = nullptr;
-
     int minDistance = std::numeric_limits<int>::max();
 
-    for(Elevator& elevator : elevators) {
-        if(!elevator.isIdle()){
+    for (Elevator& elevator : elevators) {
+
+        // Ignorer les ascenseurs déjà occupés.
+        if (!elevator.isIdle()) {
             continue;
         }
+
+        // Ignorer les ascenseurs dont la capacité est insuffisante.
+        if (!elevator.canAcceptPassengers(passengerCount)) {
+            continue;
+        }
+
         int distance = std::abs(
             elevator.getCurrentFloor() - departureFloor
         );
-        if(distance < minDistance) {
+
+        if (distance < minDistance) {
             minDistance = distance;
             bestElevator = &elevator;
         }
     }
+
     return bestElevator;
 }
+
+
+bool Controller::startRequest(const Request& request) {
+
+    // Empêcher le lancement d'une nouvelle mission
+    // si une autre est déjà en cours.
+    if (simulationRunning) {
+        return false;
+    }
+
+    int departure = request.getDepartureFloor();
+    int destination = request.getDestinationFloor();
+    int passengers = request.getPassengerCount();
+
+    // Vérifier les niveaux
+    if (!building.levelExists(departure) ||
+        !building.levelExists(destination) ||
+        departure == destination) {
+        return false;
+    }
+
+    // Rechercher le meilleur ascenseur
+    Elevator* elevator = findBestElevator(
+        departure,
+        passengers
+    );
+
+    if (elevator == nullptr) {
+        return false;
+    }
+
+    // Enregistrer les informations de la mission
+    activeElevator = elevator;
+    activeDeparture = departure;
+    activeDestination = destination;
+    activePassengerCount = passengers;
+
+    // Préparer la phase de récupération
+    activeElevator->setPhase(ElevatorPhase::PICKUP);
+    activeElevator->setTargetFloor(activeDeparture);
+
+    simulationRunning = true;
+
+    return true;
+}
+
 
 // Déplacer un ascenseur jusqu'à sa destination
 void Controller::moveElevatorToTarget(Elevator& elevator) {
@@ -176,4 +299,52 @@ void Controller::moveElevatorToTarget(Elevator& elevator) {
                   << elevator.getCurrentFloor()
                   << std::endl;
     }
+}
+
+
+void Controller::updateSimulation() {
+
+    // Vérifier qu'une mission est en cours
+    if (!simulationRunning || activeElevator == nullptr) {
+        return;
+    }
+
+    // Déplacer l'ascenseur d'un seul niveau
+    if (!activeElevator->isAtTarget()) {
+        activeElevator->move();
+        return;
+    }
+
+    // Arrivée au niveau de récupération
+    if (activeElevator->getPhase() == ElevatorPhase::PICKUP) {
+
+        if (!activeElevator->boardPassengers(activePassengerCount)) {
+            simulationRunning = false;
+            activeElevator->setPhase(ElevatorPhase::IDLE);
+            activeElevator = nullptr;
+            return;
+        }
+
+        // Préparer le trajet vers la destination
+        activeElevator->setPhase(ElevatorPhase::DROPOFF);
+        activeElevator->setTargetFloor(activeDestination);
+
+        return;
+    }
+
+    // Arrivée à la destination
+    if (activeElevator->getPhase() == ElevatorPhase::DROPOFF) {
+
+        activeElevator->dropOffPassengers(activePassengerCount);
+
+        activeElevator->setPhase(ElevatorPhase::IDLE);
+
+        // Libérer la mission
+        activeElevator = nullptr;
+        simulationRunning = false;
+    }
+}
+
+bool Controller::isSimulationRunning() const {
+    return simulationRunning;
 }

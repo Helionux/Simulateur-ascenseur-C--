@@ -21,16 +21,16 @@ private:
     ElevatorPhase phase;
     ElevatorDirection direction;
 
-public:
-    // Constructeur
-    Elevator(int elevatorId, int initialFloor);
+    int capacity;
+    int passengerCount;
 
-    // Informations sur l'ascenseur
+public:
+    Elevator(int elevatorId, int initialFloor, int maxCapacity);
+
     int getId() const;
     int getCurrentFloor() const;
     int getTargetFloor() const;
 
-    // Gestion de la phase
     ElevatorPhase getPhase() const;
     void setPhase(ElevatorPhase newPhase);
     bool isIdle() const;
@@ -38,14 +38,16 @@ public:
     ElevatorDirection getDirection() const;
     void setDirection(ElevatorDirection newDirection);
 
-    // Modifier la destination
     void setTargetFloor(int floor);
-
-    // Déplacement
     void move();
-
-    // Vérifier la position
     bool isAtTarget() const;
-};
 
+    int getCapacity() const;
+    int getPassengerCount() const;
+    int getAvailableCapacity() const;
+
+    bool canAcceptPassengers(int count) const;
+    bool boardPassengers(int count);
+    bool dropOffPassengers(int count);
+};
 #endif

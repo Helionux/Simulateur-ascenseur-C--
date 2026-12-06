@@ -1,3 +1,4 @@
+
 #ifndef CONTROLLER_HPP
 #define CONTROLLER_HPP
 
@@ -7,14 +8,21 @@
 #include "config/SimulationConfig.hpp"
 #include <vector>
 
-
 class Controller {
 private:
     std::vector<Elevator> elevators;
+    Building building;
+
+    // État de la mission en cours
+    Elevator* activeElevator;
+
+    int activeDeparture;
+    int activeDestination;
+    int activePassengerCount;
+
+    bool simulationRunning;
 
     void moveElevatorToTarget(Elevator& elevator);
-
-    Building building;
 
 public:
     Controller(const SimulationConfig& config);
@@ -25,9 +33,14 @@ public:
 
     bool requestElevator(const Request& request);
 
-    Elevator* findBestElevator(int departureFloor);
+    Elevator* findBestElevator(int departureFloor, int passengerCount);
 
     void displayElevators() const;
+
+    // Nouvelles méthodes pour la simulation progressive
+    bool startRequest(const Request& request);
+    void updateSimulation();
+    bool isSimulationRunning() const;
 };
 
 #endif

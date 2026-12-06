@@ -10,65 +10,37 @@ int main() {
     SimulationConfig config(12, 2, 3);
     Controller controller(config);
 
-    int departure;
-    int destination;
-    char continueSimulation;
+    Request request(3, 8, 4);
 
-    std::cout << "\n========== SIMULATEUR D'ASCENSEUR =========="
+    std::cout << "========== TEST SIMULATION PROGRESSIVE =========="
               << std::endl;
 
-    while (true) {
-
-        std::cout << "\nEntrez votre niveau de depart : ";
-
-        while (!(std::cin >> departure)) {
-            std::cout << "Erreur : entrez un niveau numerique : ";
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-        }
-
-        std::cout << "Entrez votre destination : ";
-
-        while (!(std::cin >> destination)) {
-            std::cout << "Erreur : entrez une destination numerique : ";
-            std::cin.clear();
-            std::cin.ignore(10000, '\n');
-        }
-
-        Request request(departure, destination);
-
-        bool success = controller.requestElevator(request);
-
-        if (!success) {
-            std::cout << "\nDemande non traitee. Veuillez recommencer."
-                      << std::endl;
-            continue;
-        }
-
-        do {
-            std::cout << "\nVoulez-vous effectuer une autre demande ? (o/n) : ";
-            std::cin >> continueSimulation;
-
-            if (continueSimulation != 'o' &&
-                continueSimulation != 'O' &&
-                continueSimulation != 'n' &&
-                continueSimulation != 'N') {
-
-                std::cout << "Reponse invalide. Entrez o ou n."
-                          << std::endl;
-            }
-
-        } while (continueSimulation != 'o' &&
-                 continueSimulation != 'O' &&
-                 continueSimulation != 'n' &&
-                 continueSimulation != 'N');
-
-        if (continueSimulation == 'n' || continueSimulation == 'N') {
-            break;
-        }
+    if (!controller.startRequest(request)) {
+        std::cout << "Impossible de lancer la demande."
+                  << std::endl;
+        return 1;
     }
 
-    std::cout << "\nFin de la simulation." << std::endl;
+    while (controller.isSimulationRunning()) {
+
+        controller.updateSimulation();
+
+        for (int i = 1; i <= controller.getNumberOfElevators(); i++) {
+
+            Elevator* elevator = controller.getElevator(i);
+
+            std::cout << "Ascenseur " << elevator->getId()
+                      << " | Niveau : " << elevator->getCurrentFloor()
+                      << " | Passagers : " << elevator->getPassengerCount()
+                      << std::endl;
+        }
+
+        std::cout << "-----------------------------------" << std::endl;
+    }
+
+    std::cout << "Mission terminee." << std::endl;
+
+    controller.displayElevators();
 
     return 0;
 }

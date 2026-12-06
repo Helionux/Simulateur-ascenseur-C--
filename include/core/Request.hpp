@@ -5,14 +5,14 @@ class Request {
 private:
     int departureFloor;
     int destinationFloor;
+    int passengerCount;
 
 public:
-    // Constructeur
-    Request(int departure, int destination);
+    Request(int departure, int destination, int passengers = 1);
 
-    // Informations sur la demande
     int getDepartureFloor() const;
     int getDestinationFloor() const;
+    int getPassengerCount() const;
 };
 
 #endif
