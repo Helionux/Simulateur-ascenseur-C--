@@ -19,8 +19,9 @@ private:
     int activeDeparture;
     int activeDestination;
     int activePassengerCount;
-
+    
     bool simulationRunning;
+    
 
     void moveElevatorToTarget(Elevator& elevator);
 
@@ -41,6 +42,10 @@ public:
     bool startRequest(const Request& request);
     void updateSimulation();
     bool isSimulationRunning() const;
+
+    int getTotalLevels() const;
+    int getLowestLevel() const;
+    int getHighestLevel() const;
 };
 
 #endif

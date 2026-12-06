@@ -23,6 +23,20 @@ Controller::Controller(const SimulationConfig& config)
 int Controller::getNumberOfElevators() const {
     return elevators.size();
 }
+int Controller::getTotalLevels() const
+{
+    return building.getTotalLevels();
+}
+
+int Controller::getLowestLevel() const
+{
+    return building.getLowestLevel();
+}
+
+int Controller::getHighestLevel() const
+{
+    return building.getHighestLevel();
+}
 
 // Récupérer un ascenseur par son identifiant
 Elevator* Controller::getElevator(int elevatorId) {
